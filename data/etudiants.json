@@ -1,0 +1,29 @@
+[
+  {
+    "id": "87330e2b-11dc-4291-afbd-a607ce52b4eb",
+    "nom": "KABEYA",
+    "prenom": "KABEYAs",
+    "email": "KABEYA12@gmail.com",
+    "date_naissance": "2026-03-04",
+    "faculte": "Sciences Informatiques",
+    "promotion": "L1 (Bachelier 1)"
+  },
+  {
+    "id": "2b931caa-ff7f-4fca-adba-466a65d9565e",
+    "nom": "mpoyi",
+    "prenom": "EXAUCE",
+    "email": "exaucempoyo12@gmail.com",
+    "date_naissance": "2026-03-05",
+    "faculte": "Sciences Informatiques",
+    "promotion": "L3 (Bachelier 3)"
+  },
+  {
+    "id": "177ac6ab-067e-42a1-a4d8-a38d7c315718",
+    "nom": "UPDATED",
+    "prenom": "Sophie",
+    "email": "kandolosophie@gmail.com",
+    "date_naissance": "2007-01-31",
+    "faculte": "Droit",
+    "promotion": "M1 (Master 1)"
+  }
+]

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Notes - AcademiaPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><span class="material-symbols-outlined" style="color: var(--warning);">edit_note</span> Encodage des Notes</h1>
+    <p>Saisissez les résultats académiques avec validation instantanée.</p>
+</div>
+
+<div class="grid-2">
+    <!-- Formulaire -->
+    <div class="card">
+        <h2 style="font-size: 1.125rem; margin-bottom: 1.25rem;">Nouvelle Note</h2>
+        <form id="formNote">
+            <div class="form-group">
+                <label class="form-label">Sélection de l'étudiant</label>
+                <select name="etudiant_id" id="selEtudiant" class="form-control" required
+                    onchange="onStudentSelect(this.value)">
+                    <option value="" disabled selected>Chargement des étudiants...</option>
+                </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom: 1rem;">
+                <div
+                    style="padding:0.75rem; background:var(--surface-secondary); border-radius:var(--radius); font-size:0.75rem;">
+                    <strong>Faculté:</strong> <span id="labelFaculte">--</span>
+                    <input type="hidden" name="faculte" id="hiddenFaculte">
+                </div>
+                <div
+                    style="padding:0.75rem; background:var(--surface-secondary); border-radius:var(--radius); font-size:0.75rem;">
+                    <strong>Promotion:</strong> <span id="labelPromotion">--</span>
+                    <input type="hidden" name="promotion" id="hiddenPromotion">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Matière / Cours</label>
+                <select name="cours_id" id="selCours" class="form-control" required>
+                    <option value="" disabled selected>En attente d'étudiant...</option>
+                </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 2fr 1.5fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label">Note obtenue (/20)</label>
+                    <input type="number" name="valeur" step="0.5" min="0" max="20" class="form-control" required
+                        placeholder="14.5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date_evaluation" id="defaultDate" class="form-control" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width:100%; background: var(--warning); border:none; margin-top: 1rem;">
+                <span class="material-symbols-outlined">save</span> Enregistrer la cote
+            </button>
+        </form>
+    </div>
+
+    <!-- Historique -->
+    <div class="card">
+        <h2 style="font-size: 1.125rem; margin-bottom: 1.25rem;">Historique de l'élève</h2>
+        <div id="notesContainer">
+            <div id="noNotes" style="text-align:center; padding: 3rem; color:var(--text-muted); font-size:0.875rem;">
+                Sélectionnez un étudiant pour voir son historique.
+            </div>
+            <div id="tableWrapper" style="display:none;" class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matière</th>
+                            <th>Note / 20</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyNotes"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Modification Note -->
+<div id="modalEditNote" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Modifier la note</h3>
+            <button class="btn-icon" onclick="closeModal('modalEditNote')">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="formEditNote">
+            <input type="hidden" id="editNoteId">
+            <div class="form-group">
+                <label class="form-label">Nouvelle Note (/20)</label>
+                <input type="number" id="editNoteValeur" step="0.5" min="0" max="20" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; background: var(--warning); border:none;">
+                Mettre à jour
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let etudiants = [];
+    let cours = [];
+    let currentNotes = [];
+
+    async function initPage() {
+        document.getElementById('defaultDate').valueAsDate = new Date();
+        const [resE, resC] = await Promise.all([request('/api/etudiants'), request('/api/cours')]);
+        etudiants = resE;
+        cours = resC;
+
+        const selE = document.getElementById('selEtudiant');
+        selE.innerHTML = '<option value="" disabled selected>-- Rechercher --</option>' +
+            etudiants.map(e => `<option value="${e.id}">${e.prenom} ${e.nom}</option>`).join('');
+    }
+
+    function onStudentSelect(id) {
+        const student = etudiants.find(e => e.id === id);
+        if (!student) return;
+
+        document.getElementById('labelFaculte').innerText = student.faculte;
+        document.getElementById('labelPromotion').innerText = student.promotion;
+        document.getElementById('hiddenFaculte').value = student.faculte;
+        document.getElementById('hiddenPromotion').value = student.promotion;
+
+        const filteredCours = cours.filter(c => c.faculte === student.faculte && c.promotion === student.promotion);
+        const selC = document.getElementById('selCours');
+        selC.innerHTML = '<option value="" disabled selected>-- Choisir le cours --</option>' +
+            filteredCours.map(c => `<option value="${c.id}">${c.intitule} (${c.code})</option>`).join('');
+
+        loadStudentNotes(id);
+    }
+
+    async function loadStudentNotes(id) {
+        const notes = await request(`/api/notes/etudiant/${id}`);
+        currentNotes = notes;
+        const wrapper = document.getElementById('tableWrapper');
+        const empty = document.getElementById('noNotes');
+        const tbody = document.getElementById('tbodyNotes');
+
+        if (notes.length > 0) {
+            wrapper.style.display = 'block';
+            empty.style.display = 'none';
+            notes.sort((a, b) => new Date(b.date_evaluation) - new Date(a.date_evaluation));
+            tbody.innerHTML = notes.map(n => {
+                const c = cours.find(item => item.id === n.cours_id) || { intitule: 'Matière supprimée' };
+                return `<tr>
+                    <td><strong>${c.intitule}</strong><br><small style="color:var(--text-muted);">${formatDate(n.date_evaluation)}</small></td>
+                    <td><span style="font-weight:700; color:var(--warning); font-size:1rem;">${n.valeur}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-icon edit" onclick="editNote('${n.id}')">
+                                <span class="material-symbols-outlined">edit</span>
+                            </button>
+                            <button class="btn-icon delete" onclick="deleteNote('${n.id}')">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        } else {
+            wrapper.style.display = 'none';
+            empty.style.display = 'block';
+            empty.innerText = "Aucune note pour cet étudiant.";
+        }
+    }
+
+    async function deleteNote(id) {
+        if (!confirm("Supprimer cette note ?")) return;
+        try {
+            await request(`/api/notes/${id}`, 'DELETE');
+            showToast("Note supprimée");
+            loadStudentNotes(document.getElementById('selEtudiant').value);
+        } catch (e) { }
+    }
+
+    function editNote(id) {
+        const n = currentNotes.find(item => item.id === id);
+        if (!n) return;
+        document.getElementById('editNoteId').value = n.id;
+        document.getElementById('editNoteValeur').value = n.valeur;
+        openModal('modalEditNote');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initPage();
+        handleFormSubmit('formNote', '/api/notes', () => {
+            loadStudentNotes(document.getElementById('selEtudiant').value);
+            document.getElementById('formNote').querySelector('[name="valeur"]').value = '';
+        });
+
+        const formEdit = document.getElementById('formEditNote');
+        formEdit.onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editNoteId').value;
+            const data = { valeur: parseFloat(document.getElementById('editNoteValeur').value) };
+            try {
+                await request(`/api/notes/${id}`, 'PUT', data);
+                showToast("Note mise à jour");
+                closeModal('modalEditNote');
+                loadStudentNotes(document.getElementById('selEtudiant').value);
+            } catch (err) { }
+        };
+    });
+</script>
+{% endblock %}

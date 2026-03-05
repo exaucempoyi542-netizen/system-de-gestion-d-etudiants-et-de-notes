@@ -1,0 +1,28 @@
+test_bulletin_complet (tests.test_services.TestBulletinService.test_bulletin_complet) ... ok
+test_bulletin_etudiant_introuvable (tests.test_services.TestBulletinService.test_bulletin_etudiant_introuvable) ... ok
+test_bulletin_sans_notes (tests.test_services.TestBulletinService.test_bulletin_sans_notes) ... ok
+test_mention_echec (tests.test_services.TestBulletinService.test_mention_echec) ... ok
+test_mention_tres_bien (tests.test_services.TestBulletinService.test_mention_tres_bien) ... ok
+test_ajouter_obligatoire (tests.test_services.TestCoursService.test_ajouter_obligatoire) ... ok
+test_ajouter_optionnel (tests.test_services.TestCoursService.test_ajouter_optionnel) ... ok
+test_enregistrer_et_lister (tests.test_services.TestEtudiantService.test_enregistrer_et_lister) ... ok
+test_obtenir (tests.test_services.TestEtudiantService.test_obtenir) ... ok
+test_supprimer (tests.test_services.TestEtudiantService.test_supprimer) ... ok
+test_supprimer_introuvable (tests.test_services.TestEtudiantService.test_supprimer_introuvable) ... ok
+test_ajouter_note (tests.test_services.TestNoteService.test_ajouter_note) ... ok
+test_lister_par_etudiant (tests.test_services.TestNoteService.test_lister_par_etudiant) ... ok
+test_note_cours_introuvable (tests.test_services.TestNoteService.test_note_cours_introuvable) ... ok
+test_note_etudiant_introuvable (tests.test_services.TestNoteService.test_note_etudiant_introuvable) ... ERROR
+
+======================================================================
+ERROR: test_note_etudiant_introuvable (tests.test_services.TestNoteService.test_note_etudiant_introuvable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EXAUCE\Documents\EXAMENPOO\tests\test_services.py", line 134, in test_note_etudiant_introuvable
+    self.note_svc.ajouter(
+TypeError: NoteService.ajouter() missing 2 required positional arguments: 'faculte' and 'promotion'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.362s
+
+FAILED (errors=1)

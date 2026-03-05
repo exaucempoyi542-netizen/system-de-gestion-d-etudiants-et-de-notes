@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Cours - AcademiaPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><span class="material-symbols-outlined" style="color: var(--success);">menu_book</span> Gestion des Cours</h1>
+    <p>Configurez le catalogue des matières par faculté et promotion.</p>
+</div>
+
+<div class="grid-2">
+    <!-- Formulaire d'ajout -->
+    <div class="card">
+        <h2 style="font-size: 1.125rem; margin-bottom: 1.25rem;">Nouveau Cours</h2>
+        <form id="formCours">
+            <div style="display:grid; grid-template-columns: 1fr 2fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label">Code</label>
+                    <input type="text" name="code" class="form-control" required placeholder="INFO101">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Intitulé</label>
+                    <input type="text" name="intitule" class="form-control" required placeholder="Algorithmique">
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label">Crédits</label>
+                    <input type="number" name="credits" min="1" max="10" class="form-control" required placeholder="4">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-control" id="selectType" onchange="toggleOptionnel(this.value)">
+                        <option value="obligatoire">Obligatoire</option>
+                        <option value="optionnel">Optionnel</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label">Faculté</label>
+                    <select name="faculte" class="form-control" required>
+                        <option value="" disabled selected>-- Choisir --</option>
+                        <option value="Sciences Informatiques">Sciences Informatiques</option>
+                        <option value="Sciences Économiques et Gestion">Sciences Économiques et Gestion</option>
+                        <option value="Droit">Droit</option>
+                        <option value="Polytechnique">Polytechnique</option>
+                        <option value="Médecine">Médecine</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Promotion</label>
+                    <select name="promotion" class="form-control" required>
+                        <option value="" disabled selected>-- Choisir --</option>
+                        <option value="L1 (Bachelier 1)">L1 (Bachelier 1)</option>
+                        <option value="L2 (Bachelier 2)">L2 (Bachelier 2)</option>
+                        <option value="L3 (Bachelier 3)">L3 (Bachelier 3)</option>
+                        <option value="M1 (Master 1)">M1 (Master 1)</option>
+                        <option value="M2 (Master 2)">M2 (Master 2)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width:100%; background: var(--success); margin-top: 1rem;">
+                <span class="material-symbols-outlined">add_circle</span> Créer le cours
+            </button>
+        </form>
+    </div>
+
+    <!-- Liste -->
+    <div class="card">
+        <h2 style="font-size: 1.125rem; margin-bottom: 1.25rem;">Catalogue des cours</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Matière</th>
+                        <th>Type</th>
+                        <th>Fac / Promo</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCours">
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:2rem;">Chargement...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Modification -->
+<div id="modalEditCours" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Modifier le cours</h3>
+            <button class="btn-icon" onclick="closeModal('modalEditCours')">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="formEditCours">
+            <input type="hidden" name="id" id="editCoursId">
+            <div class="form-group">
+                <label class="form-label">Intitulé</label>
+                <input type="text" name="intitule" id="editIntitule" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Crédits</label>
+                <input type="number" name="credits" id="editCredits" min="1" max="10" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; background: var(--success); border:none;">
+                Mettre à jour
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentCours = [];
+
+    async function loadCours() {
+        try {
+            const data = await request('/api/cours');
+            currentCours = data;
+            const tbody = document.getElementById('tbodyCours');
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:2rem;">Aucun cours disponible.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(c => `
+            <tr>
+                <td>
+                    <span style="font-weight:600;">${c.intitule}</span><br>
+                    <small style="color:var(--text-muted); font-family:monospace;">${c.code} (${c.credits} cr)</small>
+                </td>
+                <td>
+                    <span class="badge ${c.type === 'obligatoire' ? 'badge-warning' : 'badge-success'}">${c.type}</span>
+                </td>
+                <td>
+                    <small style="font-weight:600;">${c.faculte}</small><br>
+                    <small style="color:var(--text-muted);">${c.promotion}</small>
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="btn-icon edit" onclick="editCours('${c.id}')">
+                            <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="btn-icon delete" onclick="deleteCours('${c.id}')">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        } catch (e) {
+            showToast("Erreur API", "error");
+        }
+    }
+
+    async function deleteCours(id) {
+        if (!confirm("Supprimer ce cours ?")) return;
+        try {
+            await request(`/api/cours/${id}`, 'DELETE');
+            showToast("Cours supprimé");
+            loadCours();
+        } catch (e) { }
+    }
+
+    function editCours(id) {
+        const c = currentCours.find(item => item.id === id);
+        if (!c) return;
+        document.getElementById('editCoursId').value = c.id;
+        document.getElementById('editIntitule').value = c.intitule;
+        document.getElementById('editCredits').value = c.credits;
+        openModal('modalEditCours');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCours();
+        handleFormSubmit('formCours', '/api/cours', loadCours);
+
+        const formEdit = document.getElementById('formEditCours');
+        formEdit.onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editCoursId').value;
+            const data = {
+                intitule: document.getElementById('editIntitule').value,
+                credits: parseInt(document.getElementById('editCredits').value)
+            };
+            try {
+                await request(`/api/cours/${id}`, 'PUT', data);
+                showToast("Cours mis à jour");
+                closeModal('modalEditCours');
+                loadCours();
+            } catch (err) { }
+        };
+    });
+</script>
+{% endblock %}

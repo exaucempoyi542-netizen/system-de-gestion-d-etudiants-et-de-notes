@@ -1,0 +1,13 @@
+..............F..............................
+======================================================================
+FAIL: test_list_etudiants (test_api.TestAPI.test_list_etudiants)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EXAUCE\Documents\EXAMENPOO\tests\test_api.py", line 89, in test_list_etudiants
+    self.assertEqual(len(data), 1)
+AssertionError: 41 != 1
+
+----------------------------------------------------------------------
+Ran 45 tests in 0.980s
+
+FAILED (failures=1)

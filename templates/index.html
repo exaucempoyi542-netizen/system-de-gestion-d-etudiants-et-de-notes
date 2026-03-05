@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - AcademiaPro{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="badge badge-info" style="margin-bottom: 1rem;">Version 2.0 Premium</div>
+        <h1>L'excellence dans la gestion <span>Académique</span></h1>
+        <p>Pilotez votre établissement avec une plateforme SaaS moderne, sécurisée et conçue pour la productivité.</p>
+        <div style="display:flex; gap:1rem;">
+            <a href="/web/etudiants" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                <span class="material-symbols-outlined">group</span>
+                Gérer les Étudiants
+            </a>
+            <a href="/web/notes" class="btn btn-secondary" style="padding: 0.75rem 2rem;">
+                <span class="material-symbols-outlined">edit_note</span>
+                Saisir les Notes
+            </a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <img src="{{ url_for('static', filename='img/dashboard.png') }}" alt="AcademiaPro Mockup"
+            style="border-radius: 12px;">
+    </div>
+</section>
+
+<div class="grid-3" style="margin-top: 4rem; padding-top: 4rem; border-top: 1px solid var(--border);">
+    <div class="card" style="border:none; box-shadow:none; background:transparent; padding:0;">
+        <div
+            style="width:48px; height:48px; border-radius:12px; background:rgba(59, 130, 246, 0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:1.5rem;">
+            <span class="material-symbols-outlined">info</span>
+        </div>
+        <h3 style="margin-bottom: 0.75rem; font-size: 1.25rem;">À Propos</h3>
+        <p style="color:var(--text-muted); font-size: 0.95rem; line-height:1.6;">
+            AcademiaPro est une solution cloud-ready pour la gestion centralisée des parcours académiques, offrant un
+            suivi précis des inscriptions et des résultats.
+        </p>
+    </div>
+    <div class="card" style="border:none; box-shadow:none; background:transparent; padding:0;">
+        <div
+            style="width:48px; height:48px; border-radius:12px; background:rgba(16, 185, 129, 0.1); color:var(--success); display:flex; align-items:center; justify-content:center; margin-bottom:1.5rem;">
+            <span class="material-symbols-outlined">bolt</span>
+        </div>
+        <h3 style="margin-bottom: 0.75rem; font-size: 1.25rem;">Efficacité</h3>
+        <p style="color:var(--text-muted); font-size: 0.95rem; line-height:1.6;">
+            Optimisez vos processus administratifs grâce à des outils ergonomiques qui simplifient la saisie et le suivi
+            au quotidien.
+        </p>
+    </div>
+    <div class="card" style="border:none; box-shadow:none; background:transparent; padding:0;">
+        <div
+            style="width:48px; height:48px; border-radius:12px; background:rgba(245, 158, 11, 0.1); color:var(--warning); display:flex; align-items:center; justify-content:center; margin-bottom:1.5rem;">
+            <span class="material-symbols-outlined">file_download</span>
+        </div>
+        <h3 style="margin-bottom: 0.75rem; font-size: 1.25rem;">Exports Intelligents</h3>
+        <p style="color:var(--text-muted); font-size: 0.95rem; line-height:1.6;">
+            Générez des bulletins et des rapports JSON exportables en un clic pour une portabilité totale.
+        </p>
+    </div>
+</div>
+{% endblock %}

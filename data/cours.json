@@ -1,0 +1,52 @@
+[
+  {
+    "id": "f518e025-784a-4731-94f7-ce14ed7928d3",
+    "code": "3344",
+    "intitule": "ALGO",
+    "credits": 4,
+    "faculte": "Sciences Informatiques",
+    "promotion": "L3 (Bachelier 3)",
+    "type": "obligatoire",
+    "semestre": 1
+  },
+  {
+    "id": "db88357c-019e-40b5-b618-5a6c4983f1fa",
+    "code": "13141",
+    "intitule": "ANATOMIE",
+    "credits": 2,
+    "faculte": "Médecine",
+    "promotion": "M1 (Master 1)",
+    "type": "obligatoire",
+    "semestre": 1
+  },
+  {
+    "id": "1ccf3958-ae88-489b-861d-caca56954300",
+    "code": "1233",
+    "intitule": "ECOPOLE",
+    "credits": 2,
+    "faculte": "Droit",
+    "promotion": "M1 (Master 1)",
+    "type": "obligatoire",
+    "semestre": 1
+  },
+  {
+    "id": "3e1b69f3-64e0-4f58-9de5-a346819a8256",
+    "code": "BIO101",
+    "intitule": "Bio",
+    "credits": 4,
+    "faculte": "Sciences Informatiques",
+    "promotion": "L1 (Bachelier 1)",
+    "type": "obligatoire",
+    "semestre": 1
+  },
+  {
+    "id": "8afd2425-84dd-4ad4-a67b-631ea76214ba",
+    "code": "VERIF",
+    "intitule": "Verified",
+    "credits": 5,
+    "faculte": "Sciences Informatiques",
+    "promotion": "L1 (Bachelier 1)",
+    "type": "obligatoire",
+    "semestre": 1
+  }
+]

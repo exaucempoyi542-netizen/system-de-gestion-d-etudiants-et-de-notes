@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Bulletins - AcademiaPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><span class="material-symbols-outlined" style="color: #6366f1;">workspace_premium</span> Bulletins de Notes</h1>
+    <p>Consultez et exportez les relevés académiques certifiés.</p>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h2 style="font-size: 1.125rem; margin-bottom: 1.25rem;">Rechercher un dossier élève</h2>
+    <div style="display:flex; gap:1rem;">
+        <select id="selectEtudiant" class="form-control">
+            <option value="" disabled selected>Chargement des étudiants...</option>
+        </select>
+        <button onclick="generateBulletin()" class="btn btn-primary" style="background:#6366f1;">
+            <span class="material-symbols-outlined">print</span> Générer le Relevé
+        </button>
+    </div>
+</div>
+
+<div id="bulletinOutput"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function loadStudents() {
+        const res = await fetch('/api/etudiants');
+        const data = await res.json();
+        const sel = document.getElementById('selectEtudiant');
+        sel.innerHTML = '<option value="" disabled selected>-- Sélectionner l\'étudiant --</option>' +
+            data.map(e => `<option value="${e.id}">${e.prenom} ${e.nom} (${e.faculte})</option>`).join('');
+    }
+
+    async function generateBulletin() {
+        const id = document.getElementById('selectEtudiant').value;
+        if (!id) return showToast("Veuillez choisir un étudiant", "warning");
+
+        const out = document.getElementById('bulletinOutput');
+        out.innerHTML = '<div style="text-align:center; padding:5rem;">Génération du document en cours...</div>';
+
+        try {
+            const res = await fetch(`/api/bulletin/${id}`);
+            const b = await res.json();
+
+            let rows = b.notes.map(n => `
+                <tr>
+                    <td>${n.cours} <br><small style="color:var(--text-muted);">${n.code}</small></td>
+                    <td>${n.credits}</td>
+                    <td style="font-weight:700; text-align:right;">${n.note.toFixed(1)} / 20</td>
+                </tr>
+            `).join('');
+
+            out.innerHTML = `
+                    <div class="btn-print-trigger" style="display:flex; justify-content:flex-end; margin-bottom: 1rem;">
+                        <button onclick="window.print()" class="btn btn-secondary">
+                            <span class="material-symbols-outlined">print_connect</span> Imprimer le document
+                        </button>
+                    </div>
+
+                    <div class="card bulletin-to-print" style="border: 1px solid var(--border); position:relative; overflow:hidden;">
+                        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-size:8rem; opacity:0.02; font-weight:900; pointer-events:none; white-space:nowrap;">ACADEMIAPRO</div>
+                        
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                            <div>
+                                <h2 style="font-size:1.25rem; letter-spacing:-0.025em; color:var(--text-main);">RELEVÉ DE NOTES</h2>
+                                <p style="color:var(--text-muted); font-size:0.75rem;">Session Académique 2023-2024</p>
+                            </div>
+                            <div style="text-align:right;">
+                                <strong style="color:var(--primary); font-size:0.875rem;">AcademiaPro System</strong><br>
+                                <small style="color:var(--text-muted); font-size:0.75rem;">Document numérique certifié</small>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem; margin-bottom: 2rem;">
+                            <div style="padding:1.25rem; background:var(--surface-secondary); border-radius:var(--radius);">
+                                <small style="text-transform:uppercase; color:var(--text-muted); font-weight:700; font-size:0.65rem;">Étudiant</small>
+                                <p style="font-size:1.125rem; font-weight:700; margin-top:0.25rem;">${b.etudiant.prenom} ${b.etudiant.nom}</p>
+                                <p style="color:var(--text-muted); font-size:0.875rem;">${b.etudiant.faculte}</p>
+                                <p style="color:var(--text-muted); font-size:0.75rem;">${b.etudiant.promotion}</p>
+                            </div>
+                            <div style="padding:1.25rem; border:1px solid var(--border); border-radius:var(--radius); text-align:center; display:flex; flex-direction:column; justify-content:center;">
+                                <small style="text-transform:uppercase; color:var(--text-muted); font-weight:700; font-size:0.65rem;">Moyenne Générale</small>
+                                <p style="font-size:2.25rem; font-weight:800; color:var(--primary); line-height:1; margin: 0.5rem 0;">${b.moyenne_generale ? b.moyenne_generale.toFixed(2) : '--'}</p>
+                                <div>
+                                    <span class="badge" style="background:${getMentionColor(b.mention)}; color:white; font-size:0.65rem;">${b.mention}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Matière</th>
+                                        <th>Crédits</th>
+                                        <th style="text-align:right;">Note / 20</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top:2rem; padding-top:1rem; border-top:1px dashed var(--border); display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted);">
+                            <span>Émis le ${new Date().toLocaleDateString('fr-FR')}</span>
+                            <span>ID: BUL-${id.substring(0, 8).toUpperCase()}</span>
+                        </div>
+                    </div>
+            `;
+        } catch (e) {
+            showToast("Erreur lors de la génération", "error");
+        }
+    }
+
+    function getMentionColor(m) {
+        if (m.includes('Grande Dist')) return '#1e40af';
+        if (m.includes('Distinction')) return '#10b981';
+        if (m.includes('Satisfaction')) return '#3b82f6';
+        return '#64748b';
+    }
+
+    document.addEventListener('DOMContentLoaded', loadStudents);
+</script>
+{% endblock %}

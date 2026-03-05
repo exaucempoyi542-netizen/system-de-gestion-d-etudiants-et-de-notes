@@ -1,0 +1,28 @@
+{
+    "etudiant": {
+        "id": "2346185d-9532-4e2f-9500-94e7521caa84",
+        "nom": "Lumina",
+        "prenom": "Aurore",
+        "email": "aurore.lumina@universite.cd",
+        "date_naissance": "2002-11-15"
+    },
+    "notes": [
+        {
+            "cours": "Programmation POO",
+            "code": "CS101",
+            "credits": 5,
+            "note": 15.5,
+            "date": "2026-06-15"
+        },
+        {
+            "cours": "Algèbre Linéaire",
+            "code": "MAT201",
+            "credits": 4,
+            "note": 17.0,
+            "date": "2026-06-18"
+        }
+    ],
+    "moyenne_generale": 16.17,
+    "total_credits": 9,
+    "mention": "Très Bien"
+}

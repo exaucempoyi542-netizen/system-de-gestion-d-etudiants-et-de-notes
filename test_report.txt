@@ -1,0 +1,21 @@
+......F......................................E
+======================================================================
+ERROR: test_note_etudiant_introuvable (test_services.TestNoteService.test_note_etudiant_introuvable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EXAUCE\Documents\EXAMENPOO\tests\test_services.py", line 134, in test_note_etudiant_introuvable
+    self.note_svc.ajouter(
+TypeError: NoteService.ajouter() missing 2 required positional arguments: 'faculte' and 'promotion'
+
+======================================================================
+FAIL: test_create_note_valeur_invalide (test_api.TestAPI.test_create_note_valeur_invalide)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EXAUCE\Documents\EXAMENPOO\tests\test_api.py", line 157, in test_create_note_valeur_invalide
+    self.assertEqual(resp.status_code, 400)
+AssertionError: 201 != 400
+
+----------------------------------------------------------------------
+Ran 46 tests in 1.024s
+
+FAILED (failures=1, errors=1)

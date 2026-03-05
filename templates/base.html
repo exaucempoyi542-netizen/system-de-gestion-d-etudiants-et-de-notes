@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AcademiaPro{% endblock %}</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Google Fonts: Inter -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <!-- Google Symbols -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <span class="material-symbols-outlined">analytics</span>
+                Academia<span>Pro</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">Accueil</a></li>
+                <li><a href="/web/etudiants"
+                        class="{% if request.path.startswith('/web/etudiants') %}active{% endif %}">Étudiants</a></li>
+                <li><a href="/web/cours"
+                        class="{% if request.path.startswith('/web/cours') %}active{% endif %}">Cours</a></li>
+                <li><a href="/web/notes"
+                        class="{% if request.path.startswith('/web/notes') %}active{% endif %}">Notes</a></li>
+                <li><a href="/web/bulletin"
+                        class="{% if request.path.startswith('/web/bulletin') %}active{% endif %}">Bulletins</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>
